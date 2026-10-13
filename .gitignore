@@ -1,0 +1,4 @@
+/bin/
+/test/e2e/out/
+.env
+.env.mcp

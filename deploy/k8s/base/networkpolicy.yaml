@@ -1,0 +1,42 @@
+# Ingress: port 8000 only from pods in this namespace and from namespaces labelled
+#          free5gc-mcp/access=allowed (the MCP clients); /mcp also requires MCP_AUTH_TOKEN.
+# Egress:  the free5gc namespace on 80/8000 (NF SBI, NRF OAuth2) and cluster DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: free5gc-mcp
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: free5gc-mcp
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              free5gc-mcp/access: allowed
+      ports:
+        - port: 8000
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: free5gc
+      ports:
+        - port: 80
+          protocol: TCP
+        - port: 8000
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

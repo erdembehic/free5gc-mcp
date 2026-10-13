@@ -1,0 +1,10 @@
+# NF SBI base URLs: an NF is exposed when its <NF>_BASE_URL is set (overlays fill these in).
+# Static SBI tokens and OAuth2 settings (<NF>_TOKEN, OAUTH_*) go into the optional
+# Secret "free5gc-mcp-sbi".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: free5gc-mcp-config
+data:
+  MCP_READ_ONLY: "true"
+  LOG_LEVEL: "INFO"

@@ -1,0 +1,21 @@
+# free5gc-mcp next to a free5gc core reachable from the Docker host.
+#   cp .env.example .env   # fill in MCP_AUTH_TOKEN and the NF URLs
+#   docker compose up --build
+services:
+  free5gc-mcp:
+    build:
+      context: ../..
+      args:
+        VERSION: "1.1.0"
+    image: free5gc-mcp:1.1.0
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      MCP_AUTH_TOKEN: ${MCP_AUTH_TOKEN:?set MCP_AUTH_TOKEN (min. 16 chars)}
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

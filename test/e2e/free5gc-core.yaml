@@ -1,0 +1,90 @@
+# One pod with MongoDB, the free5gc control-plane NFs (stock 127.0.0.x config) and free5gc-mcp
+# as a sidecar, so the MCP server reaches the NFs exactly as configured upstream.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: free5gc-e2e
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: free5gc-core
+  namespace: free5gc-e2e
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: free5gc-core
+  template:
+    metadata:
+      labels:
+        app: free5gc-core
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:6.0
+          args: ["--bind_ip", "127.0.0.1", "--quiet"]
+        - name: core
+          image: free5gc-core:e2e
+          imagePullPolicy: Never
+          env:
+            - name: F5GC_OAUTH
+              value: "false"
+            - name: AF_ID
+              value: "6b1c2c1e-1111-4222-8333-444455556666"
+        - name: mcp
+          image: free5gc-mcp:e2e
+          imagePullPolicy: Never
+          ports:
+            - name: mcp
+              containerPort: 9000
+          env:
+            - name: PORT
+              value: "9000"
+            - name: MCP_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: free5gc-mcp-auth
+                  key: token
+            - name: OAUTH_ENABLED
+              value: "false"
+            - name: OAUTH_NF_INSTANCE_ID
+              value: "6b1c2c1e-1111-4222-8333-444455556666"
+            - {name: NRF_BASE_URL, value: "http://127.0.0.10:8000"}
+            - {name: AMF_BASE_URL, value: "http://127.0.0.18:8000"}
+            - {name: SMF_BASE_URL, value: "http://127.0.0.2:8000"}
+            - {name: UDR_BASE_URL, value: "http://127.0.0.4:8000"}
+            - {name: PCF_BASE_URL, value: "http://127.0.0.7:8000"}
+            - {name: UDM_BASE_URL, value: "http://127.0.0.3:8000"}
+            - {name: NSSF_BASE_URL, value: "http://127.0.0.31:8000"}
+            - {name: AUSF_BASE_URL, value: "http://127.0.0.9:8000"}
+            - {name: CHF_BASE_URL, value: "http://127.0.0.113:8000"}
+            - {name: NEF_BASE_URL, value: "http://127.0.0.5:8000"}
+            - {name: BSF_BASE_URL, value: "http://127.0.0.15:8000"}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: mcp
+            periodSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: free5gc-mcp
+  namespace: free5gc-e2e
+spec:
+  selector:
+    app: free5gc-core
+  ports:
+    - name: mcp
+      port: 9000
+      targetPort: mcp
