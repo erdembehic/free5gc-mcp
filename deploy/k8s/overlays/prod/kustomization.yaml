@@ -1,0 +1,40 @@
+# Two replicas spread over nodes. Set the NF URLs for your free5gc release in the ConfigMap patch.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - pdb.yaml
+
+images:
+  - name: free5gc-mcp
+    newName: REGISTRY/free5gc-mcp  # set to the registry the image is pushed to
+    newTag: "1.1.0"
+
+patches:
+  - target:
+      kind: Deployment
+      name: free5gc-mcp
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+      - op: add
+        path: /spec/template/spec/topologySpreadConstraints
+        value:
+          - maxSkew: 1
+            topologyKey: kubernetes.io/hostname
+            whenUnsatisfiable: ScheduleAnyway
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: free5gc-mcp
+  - target:
+      kind: ConfigMap
+      name: free5gc-mcp-config
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: free5gc-mcp-config
+      data:
+        NRF_BASE_URL: "http://nrf.free5gc.svc.cluster.local:8000"

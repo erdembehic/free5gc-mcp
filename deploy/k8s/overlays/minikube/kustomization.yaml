@@ -1,0 +1,26 @@
+# minikube with the towards5gs free5gc Helm chart in namespace "free5gc".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+patches:
+  - target:
+      kind: ConfigMap
+      name: free5gc-mcp-config
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: free5gc-mcp-config
+      data:
+        MCP_READ_ONLY: "false"
+        NRF_BASE_URL: "http://nrf-nnrf.free5gc.svc.cluster.local:8000"
+        AMF_BASE_URL: "http://free5gc-free5gc-amf-service.free5gc.svc.cluster.local:80"
+        SMF_BASE_URL: "http://free5gc-free5gc-smf-service.free5gc.svc.cluster.local:80"
+        PCF_BASE_URL: "http://free5gc-free5gc-pcf-service.free5gc.svc.cluster.local:80"
+        UDM_BASE_URL: "http://free5gc-free5gc-udm-service.free5gc.svc.cluster.local:80"
+        UDR_BASE_URL: "http://free5gc-free5gc-udr-service.free5gc.svc.cluster.local:80"
+        AUSF_BASE_URL: "http://free5gc-free5gc-ausf-service.free5gc.svc.cluster.local:80"
+        NSSF_BASE_URL: "http://free5gc-free5gc-nssf-service.free5gc.svc.cluster.local:80"
