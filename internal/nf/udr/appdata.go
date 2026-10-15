@@ -72,7 +72,7 @@ func addUdrPfdGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			appID, err := req.RequireString("app_id")
+			appID, err := toolutil.RequireString(req, "app_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

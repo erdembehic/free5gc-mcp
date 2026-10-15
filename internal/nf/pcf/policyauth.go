@@ -39,7 +39,7 @@ func addPcfAppSessionGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			id, err := req.RequireString("app_session_id")
+			id, err := toolutil.RequireString(req, "app_session_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

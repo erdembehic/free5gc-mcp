@@ -34,7 +34,7 @@ func registerAMPolicy(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			id, err := req.RequireString("pol_asso_id")
+			id, err := toolutil.RequireString(req, "pol_asso_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

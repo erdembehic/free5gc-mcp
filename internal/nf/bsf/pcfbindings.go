@@ -113,7 +113,7 @@ func addBsfPcfBindingGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			id, err := req.RequireString("binding_id")
+			id, err := toolutil.RequireString(req, "binding_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -145,7 +145,7 @@ func addBsfPcfBindingDelete(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			id, err := req.RequireString("binding_id")
+			id, err := toolutil.RequireString(req, "binding_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

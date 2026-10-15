@@ -50,11 +50,11 @@ func addUdmSubscriberDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			datasets, err := req.RequireString("dataset_names")
+			datasets, err := toolutil.RequireString(req, "dataset_names")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

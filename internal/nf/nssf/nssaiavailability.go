@@ -38,7 +38,7 @@ func addNssfNssaiAvailabilityDelete(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			nfID, err := req.RequireString("nf_id")
+			nfID, err := toolutil.RequireString(req, "nf_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

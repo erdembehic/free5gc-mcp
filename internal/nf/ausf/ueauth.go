@@ -48,11 +48,11 @@ func addAusfUeAuthInitiate(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supiOrSuci, err := req.RequireString("supi_or_suci")
+			supiOrSuci, err := toolutil.RequireString(req, "supi_or_suci")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			servingNetwork, err := req.RequireString("serving_network_name")
+			servingNetwork, err := toolutil.RequireString(req, "serving_network_name")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
