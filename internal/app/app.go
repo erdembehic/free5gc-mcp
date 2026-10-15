@@ -23,7 +23,10 @@ import (
 	"github.com/erdembehic/free5gc-mcp/internal/sbi"
 )
 
-const minAuthTokenLen = 16
+const (
+	minAuthTokenLen = 16
+	maxRequestBytes = 4 << 20
+)
 
 // Config holds the server settings read from the environment.
 type Config struct {
@@ -96,7 +99,7 @@ func NewMCPServer(cfg Config, modules []nf.Module) (*server.MCPServer, []string,
 // NewHandler serves /mcp (Streamable HTTP, protected by the bearer token) and /health.
 func NewHandler(cfg Config, s *server.MCPServer, health map[string]any) http.Handler {
 	streamable := server.NewStreamableHTTPServer(s, server.WithStateLess(true))
-	protected := requireToken(cfg.AuthToken, streamable)
+	protected := requireToken(cfg.AuthToken, limitBody(streamable))
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", healthHandler(health))
@@ -110,15 +113,33 @@ func requireToken(token string, next http.Handler) http.Handler {
 	if token == "" {
 		return next
 	}
-	want := []byte("Bearer " + token)
+	want := []byte(token)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), want) != 1 {
+		if subtle.ConstantTimeCompare([]byte(bearerToken(r.Header.Get("Authorization"))), want) != 1 {
 			w.Header().Set("WWW-Authenticate", `Bearer realm="mcp"`)
 			http.Error(w, "unauthorized", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// limitBody caps the request body so an oversized MCP message cannot exhaust memory.
+func limitBody(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, maxRequestBytes)
+		next.ServeHTTP(w, r)
+	})
+}
+
+// bearerToken extracts the credentials of an Authorization header whose scheme is "Bearer"
+// (case-insensitive, RFC 7235); it returns "" for any other header.
+func bearerToken(header string) string {
+	scheme, cred, ok := strings.Cut(header, " ")
+	if !ok || !strings.EqualFold(scheme, "Bearer") {
+		return ""
+	}
+	return cred
 }
 
 // RemoveWriteTools deletes every tool not annotated as read-only and returns their names.

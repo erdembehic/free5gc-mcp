@@ -82,7 +82,7 @@ func TestMCPEndpointRequiresBearerToken(t *testing.T) {
 	srv := httptest.NewServer(NewHandler(cfg, newToolServer(), map[string]any{"status": "healthy"}))
 	t.Cleanup(srv.Close)
 
-	for _, auth := range []string{"", "Bearer wrong-token-0000000", testToken, "bearer " + testToken} {
+	for _, auth := range []string{"", "Bearer wrong-token-0000000", testToken, "Bearer", "Basic " + testToken} {
 		if code, _ := do(t, http.MethodPost, srv.URL+"/mcp", auth, listReq); code != http.StatusUnauthorized {
 			t.Errorf("Authorization %q: status %d, want 401", auth, code)
 		}
@@ -91,8 +91,22 @@ func TestMCPEndpointRequiresBearerToken(t *testing.T) {
 	if code != http.StatusOK || !strings.Contains(body, `"viewer"`) {
 		t.Errorf("valid token: status %d body %s", code, body)
 	}
+	if lowerCode, _ := do(t, http.MethodPost, srv.URL+"/mcp", "bearer "+testToken, listReq); lowerCode != http.StatusOK {
+		t.Errorf("lower-case scheme: status %d, want 200", lowerCode)
+	}
 	if healthCode, _ := do(t, http.MethodGet, srv.URL+"/health", "", ""); healthCode != http.StatusOK {
 		t.Errorf("/health must not require auth, got %d", healthCode)
+	}
+}
+
+func TestOversizedRequestBodyIsRejected(t *testing.T) {
+	cfg := Config{Name: "test", AuthToken: testToken}
+	srv := httptest.NewServer(NewHandler(cfg, newToolServer(), map[string]any{"status": "healthy"}))
+	t.Cleanup(srv.Close)
+
+	big := `{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"x":"` + strings.Repeat("a", maxRequestBytes) + `"}}`
+	if code, _ := do(t, http.MethodPost, srv.URL+"/mcp", "Bearer "+testToken, big); code < 400 {
+		t.Errorf("oversized body: status %d, want an error", code)
 	}
 }
 
