@@ -25,13 +25,20 @@ type tokenSource struct {
 	targetNfType string
 	http         *http.Client
 
-	mu    sync.Mutex
-	cache map[string]cachedToken
+	mu    sync.Mutex // guards cache; never held during a token request
+	cache map[string]*scopeToken
 }
 
 type cachedToken struct {
 	value  string
 	expiry time.Time
+}
+
+// scopeToken serializes token requests per scope so a slow NRF answer for one scope
+// does not block calls that use another scope.
+type scopeToken struct {
+	mu  sync.Mutex
+	tok cachedToken
 }
 
 // newTokenSourceFromEnv returns nil when OAuth2 is not enabled for the target NF.
@@ -67,7 +74,7 @@ func newTokenSourceFromEnv(target string, httpClient *http.Client) (*tokenSource
 		nfType:       nfType,
 		targetNfType: target,
 		http:         httpClient,
-		cache:        map[string]cachedToken{},
+		cache:        map[string]*scopeToken{},
 	}, nil
 }
 
@@ -87,16 +94,23 @@ func oauthEnv(target, key string) string {
 // Token returns a valid access token for the given scope, requesting a new one when needed.
 func (t *tokenSource) Token(ctx context.Context, scope string) (string, error) {
 	t.mu.Lock()
-	defer t.mu.Unlock()
+	entry, ok := t.cache[scope]
+	if !ok {
+		entry = &scopeToken{}
+		t.cache[scope] = entry
+	}
+	t.mu.Unlock()
 
-	if tok, ok := t.cache[scope]; ok && time.Now().Before(tok.expiry) {
-		return tok.value, nil
+	entry.mu.Lock()
+	defer entry.mu.Unlock()
+	if entry.tok.value != "" && time.Now().Before(entry.tok.expiry) {
+		return entry.tok.value, nil
 	}
 	tok, err := t.fetch(ctx, scope)
 	if err != nil {
 		return "", err
 	}
-	t.cache[scope] = tok
+	entry.tok = tok
 	return tok.value, nil
 }
 

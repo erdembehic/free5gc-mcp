@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync/atomic"
 	"testing"
+	"time"
 )
 
 var testNF = NF{Name: "TST", ScopeOverrides: map[string]string{"alias": "nsvc-real", "open": ""}}
@@ -238,4 +239,55 @@ func TestOAuthRequiresInstanceID(t *testing.T) {
 	if _, err := NewFromEnv(testNF); err == nil {
 		t.Fatal("OAuth without nfInstanceId must be rejected")
 	}
+}
+
+func TestSlowTokenRequestDoesNotBlockOtherScopes(t *testing.T) {
+	release := make(chan struct{})
+	nrf := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if err := r.ParseForm(); err != nil {
+			t.Error(err)
+		}
+		if r.PostForm.Get("scope") == "slow" {
+			<-release
+		}
+		writeBody(t, w, `{"access_token":"tok","expires_in":1000}`)
+	}))
+	t.Cleanup(nrf.Close)
+	t.Cleanup(func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+	})
+	ts := &tokenSource{tokenURL: nrf.URL, http: nrf.Client(), cache: map[string]*scopeToken{}}
+
+	slowDone := make(chan struct{})
+	go func() {
+		defer close(slowDone)
+		if _, err := ts.Token(context.Background(), "slow"); err != nil {
+			t.Errorf("slow scope: %v", err)
+		}
+	}()
+	t.Cleanup(func() {
+		select {
+		case <-release:
+		default:
+			close(release)
+		}
+		<-slowDone
+	})
+	time.Sleep(50 * time.Millisecond)
+
+	done := make(chan error, 1)
+	go func() { _, err := ts.Token(context.Background(), "fast"); done <- err }()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("token request for another scope was blocked")
+	}
+	close(release)
 }
