@@ -33,7 +33,7 @@ func registerOAM(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ref, err := req.RequireString("sm_context_ref")
+			ref, err := toolutil.RequireString(req, "sm_context_ref")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

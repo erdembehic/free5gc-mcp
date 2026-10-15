@@ -85,7 +85,7 @@ func addNefTiSubscriptionGet(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			subID, err := req.RequireString("sub_id")
+			subID, err := toolutil.RequireString(req, "sub_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -129,7 +129,7 @@ func addNefTiSubscriptionDelete(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			subID, err := req.RequireString("sub_id")
+			subID, err := toolutil.RequireString(req, "sub_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

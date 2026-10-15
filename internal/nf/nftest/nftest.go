@@ -34,6 +34,7 @@ func Run(t *testing.T, nf sbi.NF, register func(*server.MCPServer, *sbi.Client),
 	t.Run("Routes", h.toolRoutes)
 	t.Run("ArgumentsCannotChangeTheRoute", h.argumentsCannotChangeTheRoute)
 	t.Run("MissingRequiredArgument", h.missingRequiredArgument)
+	t.Run("BlankRequiredArgument", h.blankRequiredArgument)
 	t.Run("APIErrorPayload", h.apiErrorPayload)
 	t.Run("Annotations", h.annotations)
 }
@@ -244,6 +245,26 @@ func (h harness) missingRequiredArgument(t *testing.T) {
 		}
 		if calls := b.take(); len(calls) != 0 {
 			t.Errorf("%s: SBI was called despite missing arguments: %v", tool.Name, calls)
+		}
+	}
+}
+
+// blankRequiredArgument checks that an empty identifier never reaches the SBI, e.g. as the
+// collection URL "/resource/" for a tool that should address "/resource/{id}".
+func (h harness) blankRequiredArgument(t *testing.T) {
+	s, b := h.newServer(t, http.StatusOK, `{}`)
+	for _, tool := range ListTools(t, s) {
+		for _, name := range tool.InputSchema.Required {
+			prop, _ := tool.InputSchema.Properties[name].(map[string]any)
+			if prop["type"] != "string" {
+				continue
+			}
+			args := argsFor(tool, identity)
+			args[name] = ""
+			text, isErr := callTool(t, s, tool.Name, args)
+			if calls := b.take(); len(calls) != 0 || !isErr {
+				t.Errorf("%s: blank %q reached the SBI: %v (isError=%v) %s", tool.Name, name, calls, isErr, text)
+			}
 		}
 	}
 }

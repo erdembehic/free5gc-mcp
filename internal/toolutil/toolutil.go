@@ -4,6 +4,8 @@ package toolutil
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/mark3labs/mcp-go/mcp"
 
@@ -25,6 +27,20 @@ func Error(err error) *mcp.CallToolResult {
 		}
 	}
 	return mcp.NewToolResultError(marshal(payload))
+}
+
+// RequireString returns a required string argument and rejects empty or blank values.
+// An empty identifier would otherwise turn "/resource/{id}" into the collection URL
+// "/resource/", so a GET or DELETE would hit a different SBI resource.
+func RequireString(req mcp.CallToolRequest, name string) (string, error) {
+	v, err := req.RequireString(name)
+	if err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(v) == "" {
+		return "", fmt.Errorf("argument %q must not be empty", name)
+	}
+	return v, nil
 }
 
 // InvalidArgument reports a missing or malformed tool argument.

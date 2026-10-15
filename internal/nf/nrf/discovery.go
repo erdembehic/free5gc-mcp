@@ -52,11 +52,11 @@ func registerDiscovery(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			targetType, err := req.RequireString("target_nf_type")
+			targetType, err := toolutil.RequireString(req, "target_nf_type")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			requesterType, err := req.RequireString("requester_nf_type")
+			requesterType, err := toolutil.RequireString(req, "requester_nf_type")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

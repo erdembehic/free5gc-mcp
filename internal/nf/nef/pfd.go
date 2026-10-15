@@ -71,7 +71,7 @@ func addNefPfdApplicationGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			appID, err := req.RequireString("app_id")
+			appID, err := toolutil.RequireString(req, "app_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -146,7 +146,7 @@ func addNefPfdTransactionGet(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			transID, err := req.RequireString("trans_id")
+			transID, err := toolutil.RequireString(req, "trans_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -189,7 +189,7 @@ func addNefPfdTransactionDelete(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			transID, err := req.RequireString("trans_id")
+			transID, err := toolutil.RequireString(req, "trans_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

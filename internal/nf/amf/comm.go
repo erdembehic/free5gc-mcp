@@ -48,7 +48,7 @@ func addAmfN1n2MessageStatusGet(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			msgID, err := req.RequireString("n1n2_message_id")
+			msgID, err := toolutil.RequireString(req, "n1n2_message_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

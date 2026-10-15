@@ -39,7 +39,7 @@ func registerMT(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueCtxID, err := req.RequireString("ue_context_id")
+			ueCtxID, err := toolutil.RequireString(req, "ue_context_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

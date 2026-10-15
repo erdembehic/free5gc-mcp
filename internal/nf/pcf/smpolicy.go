@@ -39,7 +39,7 @@ func addPcfSmPolicyGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			id, err := req.RequireString("sm_policy_id")
+			id, err := toolutil.RequireString(req, "sm_policy_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

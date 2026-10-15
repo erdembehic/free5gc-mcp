@@ -77,11 +77,11 @@ func addNssfNetworkSliceInfoGet(s *server.MCPServer, c *sbi.Client) {
 
 func nssfNetworkSliceInfoHandler(c *sbi.Client) server.ToolHandlerFunc {
 	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-		nfType, err := req.RequireString("nf_type")
+		nfType, err := toolutil.RequireString(req, "nf_type")
 		if err != nil {
 			return toolutil.InvalidArgument(err), nil
 		}
-		nfID, err := req.RequireString("nf_id")
+		nfID, err := toolutil.RequireString(req, "nf_id")
 		if err != nil {
 			return toolutil.InvalidArgument(err), nil
 		}
