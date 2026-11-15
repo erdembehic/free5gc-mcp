@@ -12,7 +12,7 @@ trap 'rm -rf "$CTX"' EXIT
 
 mkdir -p "$CTX/bin"
 docker run --rm -v "$FREE5GC_DIR/NFs:/nfs:ro" -v "$CTX/bin:/out" \
-  -e CGO_ENABLED=0 -e GOFLAGS=-buildvcs=false golang:1.26.9-alpine \
+  -e CGO_ENABLED=0 -e GOFLAGS=-buildvcs=false golang:1.26.11-alpine \
   sh -c "for nf in $NFS; do cd /nfs/\$nf && go build -o /out/\$nf ./cmd || exit 1; done; chown -R $(id -u):$(id -g) /out"
 
 cp -r "$FREE5GC_DIR/config" "$FREE5GC_DIR/cert" "$CTX/"
