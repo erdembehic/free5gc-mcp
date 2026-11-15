@@ -93,7 +93,7 @@ func addUdmAmDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -136,7 +136,7 @@ func addUdmSmDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -179,7 +179,7 @@ func addUdmNssaiGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -215,7 +215,7 @@ func addUdmSmfSelectDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -247,7 +247,7 @@ func addUdmUeContextInSmfGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			supi, err := req.RequireString("supi")
+			supi, err := toolutil.RequireString(req, "supi")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

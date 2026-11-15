@@ -39,7 +39,7 @@ func addUdrUeAmPolicyDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -75,7 +75,7 @@ func addUdrUeSmPolicyDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -111,7 +111,7 @@ func addUdrUePolicySetGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

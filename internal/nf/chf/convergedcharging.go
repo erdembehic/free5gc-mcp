@@ -43,7 +43,7 @@ func addChfChargingDataRelease(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ref, err := req.RequireString("charging_data_ref")
+			ref, err := toolutil.RequireString(req, "charging_data_ref")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -91,7 +91,7 @@ func addChfChargingDataUpdate(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ref, err := req.RequireString("charging_data_ref")
+			ref, err := toolutil.RequireString(req, "charging_data_ref")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

@@ -41,7 +41,7 @@ func addNefTiSubscriptionsList(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			afID, err := req.RequireString("af_id")
+			afID, err := toolutil.RequireString(req, "af_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -81,7 +81,7 @@ func addNefTiSubscriptionGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			afID, err := req.RequireString("af_id")
+			afID, err := toolutil.RequireString(req, "af_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -125,7 +125,7 @@ func addNefTiSubscriptionDelete(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			afID, err := req.RequireString("af_id")
+			afID, err := toolutil.RequireString(req, "af_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

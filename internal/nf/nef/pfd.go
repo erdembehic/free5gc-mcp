@@ -103,7 +103,7 @@ func addNefPfdTransactionsList(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			scsAsID, err := req.RequireString("scs_as_id")
+			scsAsID, err := toolutil.RequireString(req, "scs_as_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -142,7 +142,7 @@ func addNefPfdTransactionGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			scsAsID, err := req.RequireString("scs_as_id")
+			scsAsID, err := toolutil.RequireString(req, "scs_as_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -185,7 +185,7 @@ func addNefPfdTransactionDelete(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			scsAsID, err := req.RequireString("scs_as_id")
+			scsAsID, err := toolutil.RequireString(req, "scs_as_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}

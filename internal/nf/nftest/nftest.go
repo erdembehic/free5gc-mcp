@@ -259,11 +259,18 @@ func (h harness) blankRequiredArgument(t *testing.T) {
 			if prop["type"] != "string" {
 				continue
 			}
-			args := argsFor(tool, identity)
-			args[name] = ""
-			text, isErr := callTool(t, s, tool.Name, args)
-			if calls := b.take(); len(calls) != 0 || !isErr {
-				t.Errorf("%s: blank %q reached the SBI: %v (isError=%v) %s", tool.Name, name, calls, isErr, text)
+			for _, blank := range []string{"", "  ", "\t"} {
+				args := argsFor(tool, identity)
+				args[name] = blank
+				text, isErr := callTool(t, s, tool.Name, args)
+				if calls := b.take(); len(calls) != 0 || !isErr {
+					t.Errorf("%s: blank %q (%q) reached the SBI: %v (isError=%v) %s",
+						tool.Name, name, blank, calls, isErr, text)
+					continue
+				}
+				if !strings.Contains(text, `"code":"INVALID_ARGUMENT"`) {
+					t.Errorf("%s: blank %q (%q) is not reported as INVALID_ARGUMENT: %s", tool.Name, name, blank, text)
+				}
 			}
 		}
 	}

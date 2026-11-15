@@ -46,11 +46,11 @@ func addUdrProvisionedDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			plmn, err := req.RequireString("serving_plmn_id")
+			plmn, err := toolutil.RequireString(req, "serving_plmn_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -90,11 +90,11 @@ func addUdrAmSubscriptionDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			plmn, err := req.RequireString("serving_plmn_id")
+			plmn, err := toolutil.RequireString(req, "serving_plmn_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -135,11 +135,11 @@ func addUdrSmSubscriptionDataGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			plmn, err := req.RequireString("serving_plmn_id")
+			plmn, err := toolutil.RequireString(req, "serving_plmn_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -181,11 +181,11 @@ func addUdrAuthSubscriptionGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			plmn, err := req.RequireString("serving_plmn_id")
+			plmn, err := toolutil.RequireString(req, "serving_plmn_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
@@ -225,11 +225,11 @@ func addUdrSmfRegistrationsGet(s *server.MCPServer, c *sbi.Client) {
 			mcp.WithOpenWorldHintAnnotation(false),
 		),
 		func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-			ueID, err := req.RequireString("ue_id")
+			ueID, err := toolutil.RequireString(req, "ue_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
-			plmn, err := req.RequireString("serving_plmn_id")
+			plmn, err := toolutil.RequireString(req, "serving_plmn_id")
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
