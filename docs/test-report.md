@@ -1,28 +1,32 @@
 # Test report
 
-**Date:** 2026-10-10 · **Version:** free5gc-mcp 1.1.0 (single module `github.com/erdembehic/free5gc-mcp`) · **Cluster:** minikube v1.37.0 (Kubernetes, containerd, kindnet)
+**Date:** 2026-11-15 · **Version:** free5gc-mcp 1.1.0 (single module `github.com/erdembehic/free5gc-mcp`, mcp-go v1.5.0) · **Cluster:** minikube v1.39.0 (Kubernetes v1.34.1, containerd, kindnet)
+
+Sections 1 and 4 were re-run on 2026-11-15. Sections 2 and 3 (towards5gs chart, NetworkPolicy probes) are from the 2026-10-10 run and were not repeated; on 2026-11-15 the kustomize minikube overlay was re-applied and checked for `/health`, the 401 without a token and `tools/list` (41 tools for the 8 NFs of the chart).
 
 ## Summary
 
 | Check | Result |
 |---|---|
 | `go build`, `go vet` | pass |
-| golangci-lint v2.5.0 with free5gc's AMF `.golangci.yml` (incl. tests) | 0 issues |
-| `go test -race ./...` (95 tests and sub-tests; every tool's route, escaping, required arguments, error payload, annotations; SBI client and OAuth2; auth, read-only mode, NF configuration) | pass |
-| govulncheck (Go 1.26.9) | no vulnerabilities |
+| golangci-lint v2.11.4 (version used by free5gc NF CI) with free5gc's AMF `.golangci.yml` (incl. tests) | 0 issues |
+| `go test -race ./...` (108 tests and sub-tests; every tool's route, escaping, required and blank arguments, error payload, annotations; SBI client and OAuth2; auth, read-only mode, NF configuration) | pass |
+| govulncheck (Go 1.26.11) | no vulnerabilities in called code; GO-2026-6911 in mcp-go (no fix released) is not reachable |
+| MCP protocol negotiation | 2025-11-25 (latest), 2025-03-26 accepted |
 | E2E in minikube vs. free5gc v4.3.0, NRF OAuth2 **disabled** | **56/56 pass** |
 | E2E in minikube vs. free5gc v4.3.0, NRF OAuth2 **enabled** | **55/56 pass**, 1 known free5gc limitation |
-| Kustomize deployment in minikube vs. towards5gs chart | running; 21/41 tools work on free5gc v3.0.x (expected, older API versions) |
-| Client auth / NetworkPolicy in minikube | 401 without token; policy enforced by kindnet |
-| Re-run of non-passing cases | same results; causes confirmed (free5gc PCF validator, v3.0.x API versions, musl DNS in this node) |
-| Docker Compose example | starts, `/health` 200, `/mcp` without token 401 |
+| Blank identifier (`"   "`) against the running server | `INVALID_ARGUMENT`, no SBI call |
+| Kustomize minikube overlay | running; `/health` 200, `/mcp` without token 401, 41 tools |
+| Kustomize deployment vs. towards5gs chart (2026-10-10) | running; 21/41 tools work on free5gc v3.0.x (expected, older API versions) |
+| NetworkPolicy in minikube (2026-10-10) | policy enforced by kindnet |
+| Docker Compose example (2026-10-10) | starts, `/health` 200, `/mcp` without token 401 |
 
 ## 1. End-to-end against free5gc v4.3.0 (minikube)
 
 Setup (`test/e2e`, `make e2e-images e2e`): one pod in namespace `free5gc-e2e` with
 
 - `mongo:6.0`,
-- `free5gc-core:e2e` — NRF, AMF, SMF, UDR, PCF, UDM, NSSF, AUSF, CHF, NEF, BSF built with Go 1.26.9 from free5gc v4.3.0 (AMF/AUSF/NRF/NSSF/PCF/SMF/UDM v1.4.6, UDR v1.4.5, CHF/NEF v1.2.6, BSF v1.0.5), stock `config/` (127.0.0.x addresses), no UPF,
+- `free5gc-core:e2e` — NRF, AMF, SMF, UDR, PCF, UDM, NSSF, AUSF, CHF, NEF, BSF built with Go 1.26.11 from free5gc v4.3.0 (AMF/AUSF/NRF/NSSF/PCF/SMF/UDM v1.4.6, UDR v1.4.5, CHF/NEF v1.2.6, BSF v1.0.5), stock `config/` (127.0.0.x addresses), no UPF,
 - `free5gc-mcp:e2e` as a sidecar (non-root, read-only root FS) with all 11 NFs configured,
 
 plus test subscriber `imsi-208930000000001` (PLMN 208/93: AM, SM, SMF selection, authentication and AM policy data). The test calls all 56 tools through `kubectl port-forward`. Write tools are called with non-existent identifiers.
@@ -42,7 +46,7 @@ OAuth2 off: 56 tools — PASS: 56
 | `amf_ue_context_release` | PASS | 404 CONTEXT_NOT_FOUND | ProblemDetails from the NF handler |
 | `amf_ue_get` | PASS | 404 CONTEXT_NOT_FOUND | ProblemDetails from the NF handler |
 | `amf_ue_list` | PASS | 2xx | null |
-| `ausf_ue_auth_initiate` | PASS | 2xx | {"authType":"5G_AKA","5gAuthData":{"rand":"02f85db7fb2080cc585b4304fc5e8435","hx |
+| `ausf_ue_auth_initiate` | PASS | 2xx | {"authType":"5G_AKA","5gAuthData":{"rand":"f0ac2a1f36221de94d02d9f1ce77a853","hx |
 | `bsf_pcf_binding_delete` | PASS | 404 RESOURCE_NOT_FOUND | ProblemDetails from the NF handler |
 | `bsf_pcf_binding_get` | PASS | 404 RESOURCE_NOT_FOUND | ProblemDetails from the NF handler |
 | `bsf_pcf_bindings_list` | PASS | 2xx | {} |
@@ -58,7 +62,7 @@ OAuth2 off: 56 tools — PASS: 56
 | `nef_ti_subscription_delete` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
 | `nef_ti_subscription_get` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
 | `nef_ti_subscriptions_list` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
-| `nrf_nf_discover` | PASS | 2xx | {"validityPeriod":100,"nfInstances":[{"nfInstanceId":"7ae70361-9ce1-4d12-a9d3-ff |
+| `nrf_nf_discover` | PASS | 2xx | {"validityPeriod":100,"nfInstances":[{"nfInstanceId":"07cb0a7d-6f2c-4cd2-89ea-fd |
 | `nrf_nf_instance_deregister` | PASS | 404 RESOURCE_URI_STRUCTURE_NOT_FOUND | ProblemDetails from the NF handler |
 | `nrf_nf_instance_get` | PASS | 404 Mongoapi not found | ProblemDetails from the NF handler |
 | `nrf_nf_instances_list` | PASS | 2xx | {"nfType":"AMF","_link":{"item":[{"href":"http://127.0.0.10:8000/nnrf-nfm/v1/nf- |
@@ -105,7 +109,7 @@ OAuth2 on: 56 tools — KNOWN: 1, PASS: 55
 | `amf_ue_context_release` | PASS | 404 CONTEXT_NOT_FOUND | ProblemDetails from the NF handler |
 | `amf_ue_get` | PASS | 404 CONTEXT_NOT_FOUND | ProblemDetails from the NF handler |
 | `amf_ue_list` | PASS | 2xx | null |
-| `ausf_ue_auth_initiate` | PASS | 2xx | {"authType":"5G_AKA","5gAuthData":{"rand":"26fc6233a1a9913feb49df10a3783bb8","hx |
+| `ausf_ue_auth_initiate` | PASS | 2xx | {"authType":"5G_AKA","5gAuthData":{"rand":"b456c518251e1efe4b88a74a351f5f56","hx |
 | `bsf_pcf_binding_delete` | PASS | 404 RESOURCE_NOT_FOUND | ProblemDetails from the NF handler |
 | `bsf_pcf_binding_get` | PASS | 404 RESOURCE_NOT_FOUND | ProblemDetails from the NF handler |
 | `bsf_pcf_bindings_list` | PASS | 2xx | {} |
@@ -121,7 +125,7 @@ OAuth2 on: 56 tools — KNOWN: 1, PASS: 55
 | `nef_ti_subscription_delete` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
 | `nef_ti_subscription_get` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
 | `nef_ti_subscriptions_list` | PASS | 404 AF is not found | ProblemDetails from the NF handler |
-| `nrf_nf_discover` | PASS | 2xx | {"validityPeriod":100,"nfInstances":[{"nfInstanceId":"379c4aba-46fb-47dd-881f-c6 |
+| `nrf_nf_discover` | PASS | 2xx | {"validityPeriod":100,"nfInstances":[{"nfInstanceId":"f668c5b2-01d7-4dc0-8b32-e3 |
 | `nrf_nf_instance_deregister` | PASS | 404 RESOURCE_URI_STRUCTURE_NOT_FOUND | ProblemDetails from the NF handler |
 | `nrf_nf_instance_get` | PASS | 404 Mongoapi not found | ProblemDetails from the NF handler |
 | `nrf_nf_instances_list` | PASS | 2xx | {"nfType":"AMF","_link":{"item":[{"href":"http://127.0.0.10:8000/nnrf-nfm/v1/nf- |
@@ -159,7 +163,7 @@ OAuth2 on: 56 tools — KNOWN: 1, PASS: 55
 
 `ausf_ue_auth_initiate` runs AUSF → UDM → UDR and returns a 5G-AKA vector in both runs. The two CHF `400` answers come from the deliberately empty `ChargingDataRequest`.
 
-## 2. Kustomize deployment against the towards5gs chart (minikube)
+## 2. Kustomize deployment against the towards5gs chart (minikube, 2026-10-10)
 
 `make deploy-minikube` replaced the previous 12 per-NF deployments in namespace `free5gc-mcp` with the single `free5gc-mcp` Deployment (ConfigMap with the towards5gs service URLs, existing `free5gc-mcp-auth` Secret, NetworkPolicy). The pod became ready; `/health` reports `AMF, SMF, NRF, PCF, UDM, UDR, AUSF, NSSF`; `/mcp` without a token returns 401.
 
@@ -217,7 +221,7 @@ The towards5gs chart runs free5gc v3.0.x, which serves UDM SDM, UDR and NSSF sel
 | `udr_ue_policy_set_get` | no route (404 page not found) |
 | `udr_ue_sm_policy_data_get` | no route (404 page not found) |
 
-## 3. NetworkPolicy (kindnet)
+## 3. NetworkPolicy (kindnet, 2026-10-10)
 
 Probe pods with `curl` against the free5gc-mcp pod:
 
