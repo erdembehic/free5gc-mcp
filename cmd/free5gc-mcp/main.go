@@ -1,4 +1,4 @@
-// free5gc-mcp serves free5gc NF SBI operations as MCP tools over Streamable HTTP (2025-03-26).
+// free5gc-mcp serves free5gc NF SBI operations as MCP tools over MCP Streamable HTTP.
 //
 // Every NF whose <NF>_BASE_URL is set (AMF, SMF, NRF, PCF, UDM, UDR, AUSF, NSSF, BSF, CHF,
 // NEF) is exposed on one /mcp endpoint; set a single base URL to run a per-NF server.

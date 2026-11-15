@@ -3,7 +3,7 @@
 [Model Context Protocol](https://modelcontextprotocol.io) server for [free5gc](https://github.com/free5gc/free5gc): it exposes the SBI operations of the AMF, SMF, NRF, PCF, UDM, UDR, AUSF, NSSF, BSF, CHF and NEF as MCP tools, so an MCP client (an LLM agent, Claude, an IDE) can inspect and operate a 5G core.
 
 - One binary, one image. Every NF whose `<NF>_BASE_URL` is set is served on a single `/mcp` endpoint; set just one base URL to run a per-NF server.
-- MCP Streamable HTTP (protocol 2025-03-26), stateless. `POST /mcp` for MCP, `GET /health` for probes.
+- MCP Streamable HTTP, stateless (protocol 2025-11-25; older revisions back to 2024-11-05 are negotiated). `POST /mcp` for MCP, `GET /health` for probes.
 - 56 tools, 43 read-only. Only operations free5gc actually implements are exposed; handlers that free5gc stubs with `501 Not Implemented` are left out ([Not exposed](#not-exposed)).
 - No UPF tools: go-upf has no management API. UPF topology is available through `smf_up_nodes_links_list` and `smf_user_plane_info_get`.
 
