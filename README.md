@@ -9,7 +9,7 @@
 
 Tested end to end against free5gc **v4.3.0** (AMF/AUSF/NRF/NSSF/PCF/SMF/UDM v1.4.6, UDR v1.4.5, CHF/NEF v1.2.6, BSF v1.0.5) in minikube, with NRF OAuth2 disabled and enabled — see [docs/test-report.md](docs/test-report.md).
 
-Usage guide: [docs/usage.md](docs/usage.md) (Turkish: [docs/usage.tr.md](docs/usage.tr.md)).
+Usage guide: [docs/usage.md](docs/usage.md) (Turkish: [docs/usage.tr.md](docs/usage.tr.md)). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Quick start
 
@@ -133,7 +133,7 @@ Go 1.26 (the module requires `go 1.26.2`):
 ```bash
 make build    # bin/free5gc-mcp
 make test     # go test -race ./...
-make lint     # golangci-lint v2 with free5gc's AMF .golangci.yml
+make lint     # golangci-lint v2.11.4 with free5gc's AMF .golangci.yml
 ```
 
 The tool tests run every tool against an `httptest` SBI and check the exact method, path and query (`internal/nf/<nf>/tools_test.go`), argument escaping, missing-argument handling, the error payload and annotations. `internal/sbi` covers path validation, limits and OAuth2 (token requests, caching, scope mapping); `internal/app` covers authentication, read-only mode and NF configuration.
