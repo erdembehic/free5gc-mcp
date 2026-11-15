@@ -2,22 +2,80 @@ name: CI
 
 on:
   push:
+    tags:
+      - v*
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: 1.26.11
+
 jobs:
   test:
+    name: build and test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: 1.26.11
+          go-version: ${{ env.GO_VERSION }}
+      - name: Build
+        run: go build -v ./...
+      - name: Vet
+        run: go vet ./...
       - name: Test
         run: go test -race ./...
-      - name: Lint
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v9
         with:
           version: v2.11.4
-      - name: Image
+
+  security:
+    name: vulnerability scan and SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+      - name: Install Syft and Grype
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          curl -sSfL https://raw.githubusercontent.com/anchore/grype/main/install.sh | sh -s -- -b /usr/local/bin
+      - name: Generate SBOM
+        run: syft . -o table=sbom-table.txt -o spdx-json=sbom.spdx.json
+      - name: Run Grype vulnerability scan
+        run: grype . --output table --file grype-report.txt
+      - name: Upload security reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-reports-${{ github.sha }}
+          path: |
+            sbom-table.txt
+            sbom.spdx.json
+            grype-report.txt
+          retention-days: 10
+
+  image:
+    name: container image
+    runs-on: ubuntu-latest
+    needs: [test, lint]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
         run: docker build --build-arg VERSION=${{ github.sha }} -t free5gc-mcp:ci .
