@@ -2,3 +2,4 @@
 /test/e2e/out/
 .env
 .env.mcp
+__pycache__/

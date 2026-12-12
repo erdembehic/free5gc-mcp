@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end test in the current kube context (e.g. minikube): free5gc core + free5gc-mcp sidecar,
-# once with NRF OAuth2 disabled and once enabled. Images free5gc-core:e2e and free5gc-mcp:e2e must
+# once with NRF OAuth2 disabled (plus the functional test on real resources) and once enabled. Images free5gc-core:e2e and free5gc-mcp:e2e must
 # already be in the cluster (make e2e-images). Reports are written to test/e2e/out/.
 set -euo pipefail
 
@@ -40,6 +40,10 @@ for mode in $MODES; do
   curl -s -o /dev/null -w "unauthenticated /mcp -> %{http_code}\n" -X POST "http://127.0.0.1:$LOCAL_PORT/mcp" -d '{}'
   python3 "$HERE/e2e.py" --url "http://127.0.0.1:$LOCAL_PORT/mcp" --token "$TOKEN" --mode "$mode" \
     --out "$OUT/e2e-oauth-$mode.md" || rc=1
+  if [ "$mode" = off ]; then
+    python3 "$HERE/functional.py" --url "http://127.0.0.1:$LOCAL_PORT/mcp" --token "$TOKEN" --namespace "$NS" \
+      --out "$OUT/functional.md" || rc=1
+  fi
   kill "$pf" 2>/dev/null || true
   kubectl -n "$NS" logs deploy/free5gc-core -c core > "$OUT/core-oauth-$mode.log" 2>&1 || true
   kubectl -n "$NS" logs deploy/free5gc-core -c mcp > "$OUT/mcp-oauth-$mode.log" 2>&1 || true

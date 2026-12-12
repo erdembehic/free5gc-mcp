@@ -164,6 +164,8 @@ make e2e                                       # reports in test/e2e/out/
 
 A tool passes when its request reaches the real free5gc handler: 25 tools must return data, the others must get a ProblemDetails answer from the NF. `404 page not found`, `501` and transport errors fail the run.
 
+In the OAuth2-disabled pass, `test/e2e/functional.py` then creates real resources through the NFs' SBI APIs (NRF profile, UDM registrations, PCF policies and app session, BSF bindings, NSSF availability, NEF traffic influence and PFDs, CHF charging session) and checks that 49 tools return or delete them. Seven AMF/SMF UE-context tools need a gNB, UE and UPF and are skipped. See [docs/test-report.md](docs/test-report.md).
+
 ## Tool reference
 
 Generated from `tools/list`; path placeholders are tool parameters.

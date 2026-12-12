@@ -39,7 +39,8 @@ characters.
    `internal/nf/nftest` then checks routing, escaping, required and blank arguments, the
    error payload and the annotations.
 5. Update the tool reference in `README.md` and, if the tool needs data, the end-to-end test
-   in `test/e2e/e2e.py`.
+   in `test/e2e/e2e.py` and, if it can be seeded through the SBI, the functional test in
+   `test/e2e/functional.py`.
 6. Run the end-to-end test against free5gc (`make e2e-images e2e`, see the README) for changes
    that affect SBI calls or OAuth2.
 
