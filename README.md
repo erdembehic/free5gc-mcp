@@ -1,13 +1,82 @@
-# free5gc-mcp
+<h1 align="center">free5gc-mcp</h1>
 
-[Model Context Protocol](https://modelcontextprotocol.io) server for [free5gc](https://github.com/free5gc/free5gc): it exposes the SBI operations of the AMF, SMF, NRF, PCF, UDM, UDR, AUSF, NSSF, BSF, CHF and NEF as MCP tools, so an MCP client (an LLM agent, Claude, an IDE) can inspect and operate a 5G core.
+<p align="center">
+  <b>Operate a free5gc 5G core from any MCP client.</b><br>
+  56 tools · 11 network functions · one small static binary
+</p>
 
-- One binary, one image. Every NF whose `<NF>_BASE_URL` is set is served on a single `/mcp` endpoint; set just one base URL to run a per-NF server.
-- MCP Streamable HTTP, stateless (protocol 2025-11-25; older revisions back to 2024-11-05 are negotiated). `POST /mcp` for MCP, `GET /health` for probes.
-- 56 tools, 43 read-only. Only operations free5gc actually implements are exposed; handlers that free5gc stubs with `501 Not Implemented` are left out ([Not exposed](#not-exposed)).
-- No UPF tools: go-upf has no management API. UPF topology is available through `smf_up_nodes_links_list` and `smf_user_plane_info_get`.
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-blue">
+  <img alt="Go" src="https://img.shields.io/badge/go-1.26-00ADD8">
+  <img alt="MCP" src="https://img.shields.io/badge/MCP-2025--11--25-6f42c1">
+  <img alt="free5gc" src="https://img.shields.io/badge/free5gc-v4.3.0-orange">
+  <img alt="E2E" src="https://img.shields.io/badge/e2e-56%2F56-brightgreen">
+  <img alt="Image" src="https://img.shields.io/badge/image-~12%20MB-informational">
+</p>
 
-Tested end to end against free5gc **v4.3.0** (AMF/AUSF/NRF/NSSF/PCF/SMF/UDM v1.4.6, UDR v1.4.5, CHF/NEF v1.2.6, BSF v1.0.5) in minikube, with NRF OAuth2 disabled and enabled — see [docs/test-report.md](docs/test-report.md).
+[Model Context Protocol](https://modelcontextprotocol.io) server for [free5gc](https://github.com/free5gc/free5gc). It exposes the SBI operations of the AMF, SMF, NRF, PCF, UDM, UDR, AUSF, NSSF, BSF, CHF and NEF as MCP tools, so an MCP client (an LLM agent, an IDE, your own script) can inspect and operate a 5G core.
+
+## Highlights
+
+- **One binary, one image.** Every NF whose `<NF>_BASE_URL` is set is served on a single `/mcp` endpoint; set one base URL to run a per-NF server.
+- **MCP Streamable HTTP**, stateless. Protocol 2025-11-25; older revisions back to 2024-11-05 are negotiated. `POST /mcp` for MCP, `GET /health` for probes.
+- **Safe by default.** Bearer authentication, `MCP_READ_ONLY` mode, escaped and validated path arguments, size limits, a `scratch` image running as non-root with a read-only filesystem.
+- **NRF OAuth2.** Works with free5gc's `oauth: true`: tokens are requested per SBI scope and cached.
+- **Only real operations.** 56 tools (43 read-only). Handlers that free5gc stubs with `501 Not Implemented` are left out ([Not exposed](#not-exposed)).
+- **Tested against a real core**, not mocks only (see [Verification](#verification)).
+
+## How it works
+
+```mermaid
+flowchart LR
+    C["MCP client<br/>(agent, IDE, script)"] -- "POST /mcp<br/>Bearer token" --> S
+
+    subgraph S["free5gc-mcp"]
+        direction TB
+        A["auth · read-only filter"] --> T["56 tools"] --> K["SBI client<br/>path checks · size cap · OAuth2"]
+    end
+
+    K -- "client_credentials" --> NRF
+    K -- "HTTP/2 SBI" --> AMF & SMF & PCF & UDM & UDR & AUSF & NSSF & BSF & CHF & NEF
+    NRF((NRF))
+
+    subgraph Core["free5gc core"]
+        NRF
+        AMF
+        SMF
+        PCF
+        UDM
+        UDR
+        AUSF
+        NSSF
+        BSF
+        CHF
+        NEF
+    end
+```
+
+| NF | Tools | What you can do |
+|---|---|---|
+| NRF | 4 | list, get, discover and deregister NF instances |
+| AMF | 5 | registered UEs, UE contexts, N1N2 status, release a context |
+| SMF | 4 | user plane topology, PDU session info, release an SM context |
+| UDM / UDR | see [reference](#tool-reference) | subscriber data, registrations, policy data, traffic influence, PFDs |
+| PCF / BSF | see [reference](#tool-reference) | AM/SM policies, application sessions, PCF bindings |
+| AUSF / NSSF | see [reference](#tool-reference) | 5G-AKA initiation, slice selection and availability |
+| CHF / NEF | 2 / 8 | charging sessions, traffic influence, PFD management |
+
+## Verification
+
+Run against free5gc **v4.3.0** (AMF/AUSF/NRF/NSSF/PCF/SMF/UDM v1.4.6, UDR v1.4.5, CHF/NEF v1.2.6, BSF v1.0.5) in minikube. Details and per-tool results: [docs/test-report.md](docs/test-report.md).
+
+| Check | Result |
+|---|---|
+| Unit tests (`go test -race`), every tool's route, escaping, arguments, errors | pass |
+| golangci-lint with free5gc's configuration, govulncheck | 0 issues, no reachable vulnerabilities |
+| End to end, NRF OAuth2 **off** | **56 / 56** tools reach the real NF handler |
+| End to end, NRF OAuth2 **on** | **55 / 56**; `pcf_am_policy_get` fails because free5gc's PCF never advertises the scope it checks |
+| Functional test on created resources (NRF, UDM, PCF, BSF, NSSF, NEF, CHF, UDR) | **55 / 55** checks; 49 tools return and delete real data |
+| Not covered | 7 AMF/SMF tools that need a gNB, UE and UPF (UERANSIM, gtp5g) |
 
 Usage guide: [docs/usage.md](docs/usage.md) (Turkish: [docs/usage.tr.md](docs/usage.tr.md)). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -28,7 +97,7 @@ curl -s -X POST http://127.0.0.1:8000/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"nrf_nf_instances_list","arguments":{"nf_type":"AMF"}}}'
 ```
 
-MCP client configuration (Claude Code `.mcp.json`):
+MCP client configuration (`.mcp.json` format):
 
 ```json
 {
