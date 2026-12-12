@@ -30,6 +30,8 @@ var expectedRoutes = map[string]nftest.Route{
 	"udr_influence_data_list": {
 		Method: http.MethodGet,
 		Path:   "/nudr-dr/v2/application-data/influenceData",
+		Query: "dnns=dnns&influence-Ids=influence_ids&internal-Group-Id=internal_group_ids" +
+			"&snssais=snssais&supis=supis",
 	},
 	"udr_pfd_get": {
 		Method: http.MethodGet,
@@ -63,5 +65,6 @@ var expectedRoutes = map[string]nftest.Route{
 	"udr_ue_sm_policy_data_get": {
 		Method: http.MethodGet,
 		Path:   "/nudr-dr/v2/policy-data/ues/ue_id/sm-data",
+		Query:  "dnn=dnn&snssai=snssai",
 	},
 }

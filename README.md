@@ -226,7 +226,7 @@ Generated from `tools/list`; path placeholders are tool parameters.
 | `udr_am_subscription_data_get` | `GET /nudr-dr/v2/subscription-data/{ue_id}/{serving_plmn_id}/provisioned-data/am-data` | `serving_plmn_id`, `ue_id` | read | Returns Access and Mobility provisioned subscription data for a UE from the UDR |
 | `udr_auth_subscription_get` | `GET /nudr-dr/v2/subscription-data/{ue_id}/{serving_plmn_id}/authentication-subscription` | `serving_plmn_id`, `ue_id` | read | Returns the authentication subscription record for a UE from the UDR |
 | `udr_bdt_policy_data_list` | `GET /nudr-dr/v2/policy-data/bdt-data` | — | read | Returns all Background Data Transfer (BDT) policy data from the UDR |
-| `udr_influence_data_list` | `GET /nudr-dr/v2/application-data/influenceData` | — | read | Returns Traffic Influence data stored in the UDR |
+| `udr_influence_data_list` | `GET /nudr-dr/v2/application-data/influenceData` | — (filters: `dnns`, `snssais`, `supis`, `internal_group_ids`, `influence_ids`) | read | Returns Traffic Influence data stored in the UDR; free5gc returns `[]` without a filter |
 | `udr_pfd_get` | `GET /nudr-dr/v2/application-data/pfds/{app_id}` | `app_id` | read | Returns Packet Flow Descriptions (PFDs) for a specific application from the UDR |
 | `udr_pfds_list` | `GET /nudr-dr/v2/application-data/pfds` | `app_ids`? | read | Returns all Packet Flow Descriptions (PFDs) stored in the UDR |
 | `udr_provisioned_data_get` | `GET /nudr-dr/v2/subscription-data/{ue_id}/{serving_plmn_id}/provisioned-data` | `serving_plmn_id`, `ue_id` | read | Returns all provisioned subscription data for a UE from the UDR |
@@ -234,7 +234,7 @@ Generated from `tools/list`; path placeholders are tool parameters.
 | `udr_smf_registrations_get` | `GET /nudr-dr/v2/subscription-data/{ue_id}/{serving_plmn_id}/smf-registrations` | `serving_plmn_id`, `ue_id` | read | Returns the SMF PDU session registrations stored in the UDR for a UE |
 | `udr_ue_am_policy_data_get` | `GET /nudr-dr/v2/policy-data/ues/{ue_id}/am-data` | `ue_id` | read | Returns the AM policy data stored in the UDR for a UE |
 | `udr_ue_policy_set_get` | `GET /nudr-dr/v2/policy-data/ues/{ue_id}/ue-policy-set` | `ue_id` | read | Returns the UE policy set stored in the UDR for a UE |
-| `udr_ue_sm_policy_data_get` | `GET /nudr-dr/v2/policy-data/ues/{ue_id}/sm-data` | `ue_id` | read | Returns the SM policy data stored in the UDR for a UE |
+| `udr_ue_sm_policy_data_get` | `GET /nudr-dr/v2/policy-data/ues/{ue_id}/sm-data` | `ue_id`, `snssai`, `dnn` | read | Returns the SM policy data stored in the UDR for a UE, S-NSSAI and DNN |
 
 ### AUSF (1 tools)
 

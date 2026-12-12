@@ -62,11 +62,20 @@ func addUdrUeSmPolicyDataGet(s *server.MCPServer, c *sbi.Client) {
 				"Returns the SM policy data stored in the UDR for a UE. "+
 					"Includes subscribed session AMBR, default QoS, "+
 					"usage monitoring data, and DNN+S-NSSAI specific policy info. "+
-					"The PCF reads this during SM policy association creation.",
+					"The PCF reads this during SM policy association creation. "+
+					"free5gc returns the record only when it holds an entry for the given S-NSSAI and DNN.",
 			),
 			mcp.WithString("ue_id",
 				mcp.Required(),
 				mcp.Description("UE identifier — SUPI or GPSI."),
+			),
+			mcp.WithString("snssai",
+				mcp.Required(),
+				mcp.Description("S-NSSAI as JSON, e.g. {\"sst\":1,\"sd\":\"010203\"}."),
+			),
+			mcp.WithString("dnn",
+				mcp.Required(),
+				mcp.Description("DNN (Data Network Name), e.g. \"internet\"."),
 			),
 			mcp.WithTitleAnnotation("View"),
 			mcp.WithReadOnlyHintAnnotation(true),
@@ -79,9 +88,17 @@ func addUdrUeSmPolicyDataGet(s *server.MCPServer, c *sbi.Client) {
 			if err != nil {
 				return toolutil.InvalidArgument(err), nil
 			}
+			snssai, err := toolutil.RequireString(req, "snssai")
+			if err != nil {
+				return toolutil.InvalidArgument(err), nil
+			}
+			dnn, err := toolutil.RequireString(req, "dnn")
+			if err != nil {
+				return toolutil.InvalidArgument(err), nil
+			}
 			raw, apiErr := c.Get(ctx,
 				fmt.Sprintf("%s/policy-data/ues/%s/sm-data", drPrefix, url.PathEscape(ueID)),
-				nil,
+				url.Values{"snssai": {snssai}, "dnn": {dnn}},
 			)
 			if apiErr != nil {
 				return toolutil.Error(apiErr), nil
