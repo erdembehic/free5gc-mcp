@@ -11,7 +11,7 @@ export MCP_AUTH_TOKEN=$(openssl rand -hex 32)
 make image
 docker run --rm -p 127.0.0.1:8000:8000 -e MCP_AUTH_TOKEN \
   -e NRF_BASE_URL=http://127.0.0.10:8000 -e AMF_BASE_URL=http://127.0.0.18:8000 \
-  free5gc-mcp:1.1.0
+  free5gc-mcp:1.2.0
 ```
 
 Docker Compose: `deploy/compose/.env.example` dosyasını `.env` olarak kopyalayıp doldurun, ardından `docker compose up --build`.
@@ -36,7 +36,7 @@ mcp() {  # mcp <tool> '<json-args>'
 }
 ```
 
-- `GET /health` token istemez: `{"nfs":["AMF","NRF"],"server":"free5gc-mcp","status":"healthy","version":"1.1.0"}`
+- `GET /health` token istemez: `{"nfs":["AMF","NRF"],"server":"free5gc-mcp","status":"healthy","version":"1.2.0"}`
 - `/mcp` token'sız ya da yanlış token'la `401` döner.
 - Hazır bir koleksiyon: `MCP_AUTH_TOKEN=... scripts/mcp-curl.sh [nrf|amf|udm|...]`
 

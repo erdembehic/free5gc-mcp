@@ -9,7 +9,7 @@ resources:
 images:
   - name: free5gc-mcp
     newName: REGISTRY/free5gc-mcp  # set to the registry the image is pushed to
-    newTag: "1.1.0"
+    newTag: "1.2.0"
 
 patches:
   - target:

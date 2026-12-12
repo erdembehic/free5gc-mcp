@@ -1,4 +1,4 @@
-VERSION     ?= 1.1.0
+VERSION     ?= 1.2.0
 IMAGE       ?= free5gc-mcp
 NS          ?= free5gc-mcp
 FREE5GC_DIR ?= ../free5gc

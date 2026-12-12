@@ -14,11 +14,11 @@ Usage guide: [docs/usage.md](docs/usage.md) (Turkish: [docs/usage.tr.md](docs/us
 ## Quick start
 
 ```bash
-make image                                   # free5gc-mcp:1.1.0 (scratch, ~12 MB)
+make image                                   # free5gc-mcp:1.2.0 (scratch, ~12 MB)
 docker run --rm -p 127.0.0.1:8000:8000 \
   -e MCP_AUTH_TOKEN=$(openssl rand -hex 32) \
   -e NRF_BASE_URL=http://127.0.0.10:8000 -e AMF_BASE_URL=http://127.0.0.18:8000 \
-  free5gc-mcp:1.1.0
+  free5gc-mcp:1.2.0
 ```
 
 ```bash
